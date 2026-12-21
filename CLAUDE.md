@@ -98,6 +98,7 @@ src/app/[locale]/
 ### Maintenance & Tech Debt
 | Need | Read |
 |------|------|
+| Project progress log & upcoming roadmap | `docs/roadmap.md` |
 | Known bugs, performance warnings, planned migrations | `docs/bugs.md` |
 
 ### Testing & Quality Gates
