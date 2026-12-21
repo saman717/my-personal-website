@@ -100,6 +100,11 @@ src/app/[locale]/
 |------|------|
 | Known bugs, performance warnings, planned migrations | `docs/bugs.md` |
 
+### Testing & Quality Gates
+| Need | Read |
+|------|------|
+| Vitest, Playwright, quality gates, mocking conventions | `docs/testing/overview.md` |
+
 ## Development Rules
 1. **Read before writing.** Always read the relevant doc first.
 2. **Server Actions only.** No API routes for data mutations (except auth).
@@ -110,3 +115,4 @@ src/app/[locale]/
 7. **i18n** — all user-facing text from `messages/*.json` via `next-intl`.
 8. **Recurrence system** — read `docs/tasks/actions.md` before touching task logic.
 9. **Booking security** — 3-layer check is critical, read `docs/booking/actions.md`.
+10. **Mandatory Testing Gate** — Every new feature or bug fix MUST include automated tests (Vitest unit/integration and Playwright E2E for critical user flows). Before merging or deploying any change, `npx tsc --noEmit`, `npm test`, and `npm run build` MUST pass.

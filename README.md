@@ -20,6 +20,16 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Testing & Quality Gates
+
+Every new feature or bug fix requires automated tests and must pass all quality gates before deployment:
+
+```bash
+npm test          # Unit & integration tests (Vitest)
+npm run test:e2e  # End-to-end browser tests (Playwright)
+npm run test:all  # TypeScript check + Unit tests + Production build
+```
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

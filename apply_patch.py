@@ -156,6 +156,12 @@ def main() -> None:
             sys.exit(1)
         print("✅ تست TypeScript با موفقیت پاس شد.")
 
+        if not run_command(["npm", "test"], root):
+            print("❌ تست‌های Unit/Integration (npm test) با خطا مواجه شدند!")
+            rollback(originals)
+            sys.exit(1)
+        print("✅ تست‌های Unit/Integration با موفقیت پاس شدند.")
+
     if args.build:
         if not run_command(["npm", "run", "build"], root):
             print("❌ تست Build (npm run build) با خطا مواجه شد!")
