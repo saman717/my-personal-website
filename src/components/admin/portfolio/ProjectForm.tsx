@@ -233,7 +233,7 @@ function TechnologySelector({
 // ─── Main Form ────────────────────────────────────────────────────────────────
 export default function ProjectForm({ locale, initialData, mode, availableTechnologies = [] }: ProjectFormProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+  const [isPending, setIsPending] = useState(false);
   const [activeTab, setActiveTab] = useState<TabKey>('fa');
   const [error, setError] = useState<string | null>(null);
   const [jsonErrors, setJsonErrors] = useState<Partial<Record<keyof ProjectFormData, string>>>({});
@@ -293,7 +293,7 @@ export default function ProjectForm({ locale, initialData, mode, availableTechno
     catch { return []; }
   })();
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.slug || !form.fa_title || !form.en_title) {
       setError('لطفاً Slug، عنوان فارسی و عنوان انگلیسی را وارد کنید.');
@@ -305,19 +305,26 @@ export default function ProjectForm({ locale, initialData, mode, availableTechno
       return;
     }
     setError(null);
-    startTransition(async () => {
-      try {
-        if (mode === 'create') {
-          const result = await createProject(form);
-          if (result.success) router.push(`/${locale}/admin/portfolio`);
-        } else if (mode === 'edit' && initialData?.id) {
-          const result = await updateProject(initialData.id, form);
-          if (result.success) router.push(`/${locale}/admin/portfolio`);
+    setIsPending(true);
+    try {
+      if (mode === 'create') {
+        const result = await createProject(form);
+        if (result.success) {
+          router.push(`/${locale}/admin/portfolio`);
+          return;
         }
-      } catch (err) {
-        setError(String(err));
+      } else if (mode === 'edit' && initialData?.id) {
+        const result = await updateProject(initialData.id, form);
+        if (result.success) {
+          router.push(`/${locale}/admin/portfolio`);
+          return;
+        }
       }
-    });
+      setIsPending(false);
+    } catch (err) {
+      setError(String(err));
+      setIsPending(false);
+    }
   }
 
   const tabs: TabKey[] = ['fa', 'en', 'html', 'meta'];

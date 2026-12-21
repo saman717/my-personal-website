@@ -1,6 +1,7 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
+import { PORTFOLIO_CACHE_TAG, getProjectCacheTag } from '@/lib/queries/projects';
 import { db } from '@/db';
 import {
   portfolioProjects,
@@ -65,6 +66,19 @@ export type ProjectImage = {
   sortOrder: number;
 };
 
+// ─── Centralized Cache Invalidation ──────────────────────────────────────────
+function invalidatePortfolioCache(slug?: string) {
+  revalidateTag(PORTFOLIO_CACHE_TAG, 'max');
+  if (slug) {
+    revalidateTag(getProjectCacheTag(slug), 'max');
+    revalidatePath(`/[locale]/portfolio/${slug}`, 'page');
+  }
+  revalidatePath('/[locale]', 'page');
+  revalidatePath('/[locale]/about', 'page');
+  revalidatePath('/[locale]/portfolio', 'page');
+  revalidatePath('/[locale]/admin/portfolio', 'page');
+}
+
 // ─── Create project ───────────────────────────────────────────────────────────
 export async function createProject(data: ProjectFormData) {
   const [project] = await db
@@ -77,8 +91,7 @@ export async function createProject(data: ProjectFormData) {
     .returning();
 
   await upsertTranslationsAndContent(project.id, data);
-  revalidatePath('/[locale]/admin/portfolio', 'page');
-  revalidatePath('/[locale]/portfolio', 'page');
+  invalidatePortfolioCache(project.slug);
   return { success: true, id: project.id };
 }
 
@@ -95,17 +108,14 @@ export async function updateProject(id: string, data: ProjectFormData) {
     .where(eq(portfolioProjects.id, id));
 
   await upsertTranslationsAndContent(id, data);
-  revalidatePath('/[locale]/admin/portfolio', 'page');
-  revalidatePath('/[locale]/portfolio', 'page');
-  revalidatePath(`/[locale]/portfolio/${data.slug}`, 'page');
+  invalidatePortfolioCache(data.slug.trim().toLowerCase());
   return { success: true };
 }
 
 // ─── Delete project ───────────────────────────────────────────────────────────
 export async function deleteProject(id: string) {
   await db.delete(portfolioProjects).where(eq(portfolioProjects.id, id));
-  revalidatePath('/[locale]/admin/portfolio', 'page');
-  revalidatePath('/[locale]/portfolio', 'page');
+  invalidatePortfolioCache();
   return { success: true };
 }
 
@@ -115,8 +125,7 @@ export async function toggleProjectStatus(id: string, status: 'draft' | 'publish
     .update(portfolioProjects)
     .set({ status, updatedAt: new Date() })
     .where(eq(portfolioProjects.id, id));
-  revalidatePath('/[locale]/admin/portfolio', 'page');
-  revalidatePath('/[locale]/portfolio', 'page');
+  invalidatePortfolioCache();
   return { success: true };
 }
 
@@ -148,8 +157,7 @@ export async function addProjectImage(projectId: string, url: string, alt: strin
     sortOrder: maxOrder + 1,
   }).returning();
 
-  revalidatePath('/[locale]/admin/portfolio', 'page');
-  revalidatePath('/[locale]/portfolio', 'page');
+  invalidatePortfolioCache();
   // real DB id رو برمی‌گردونیم تا client state درست باشه
   return { success: true, image: { id: inserted.id, url: inserted.url, alt: inserted.alt, isPrimary: inserted.isPrimary, sortOrder: inserted.sortOrder } };
 }
@@ -157,8 +165,7 @@ export async function addProjectImage(projectId: string, url: string, alt: strin
 // ─── Images: Delete ───────────────────────────────────────────────────────────
 export async function deleteProjectImage(imageId: string, projectId: string) {
   await db.delete(portfolioProjectImages).where(eq(portfolioProjectImages.id, imageId));
-  revalidatePath('/[locale]/admin/portfolio', 'page');
-  revalidatePath('/[locale]/portfolio', 'page');
+  invalidatePortfolioCache();
   return { success: true };
 }
 
@@ -176,8 +183,7 @@ export async function setImageAsPrimary(imageId: string, projectId: string) {
     .set({ isPrimary: 1 })
     .where(eq(portfolioProjectImages.id, imageId));
 
-  revalidatePath('/[locale]/admin/portfolio', 'page');
-  revalidatePath('/[locale]/portfolio', 'page');
+  invalidatePortfolioCache();
   return { success: true };
 }
 
@@ -187,6 +193,7 @@ export async function updateImageAlt(imageId: string, alt: string) {
     .update(portfolioProjectImages)
     .set({ alt: alt.trim() || null })
     .where(eq(portfolioProjectImages.id, imageId));
+  invalidatePortfolioCache();
   return { success: true };
 }
 
@@ -229,6 +236,7 @@ export async function updateTechnology(id: string, name: string, slug: string, i
       website: website?.trim() || null,
     })
     .where(eq(portfolioTechnologies.id, id));
+  invalidatePortfolioCache();
   return { success: true };
 }
 
@@ -242,6 +250,7 @@ export async function deleteTechnology(id: string) {
   await db
     .delete(portfolioTechnologies)
     .where(eq(portfolioTechnologies.id, id));
+  invalidatePortfolioCache();
   return { success: true };
 }
 

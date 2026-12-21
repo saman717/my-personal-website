@@ -29,7 +29,7 @@ type ProjectDetail = {
 Wrapped in `unstable_cache` (tag: `portfolio-projects`, revalidate: 3600s). Returns count of published projects.
 
 ### `getPublishedProjects(locale: string, limit?: number): Promise<ProjectItem[]>`
-Wrapped in `dbRetry()`. Returns published projects for public display.
+Wrapped in `unstable_cache` (tag: `portfolio-projects`, revalidate: 3600s) + `dbRetry()`. Returns published projects for public display.
 
 **Query strategy (optimized):**
 1. Parallel fetch: published projects + all translations for locale
@@ -41,7 +41,7 @@ Wrapped in `dbRetry()`. Returns published projects for public display.
 > **Note:** Image ordering must be `desc(isPrimary)` — ascending order causes non-primary images to appear first in the map, hiding the actual primary image.
 
 ### `getProjectBySlug(slug: string, locale: string): Promise<ProjectDetail | null>`
-Wrapped in React `cache()` for per-request deduplication — both `generateMetadata` and the page component call this, but the DB is hit only once per request.
+Wrapped in React `cache()` (per-request deduplication for `generateMetadata` + page) and `unstable_cache` (tags: `portfolio-projects`, `portfolio-project-${slug}`, revalidate: 3600s) + `dbRetry()`.
 
 **Query strategy (2 rounds):**
 1. Round 1: fetch project by slug, check `status === 'published'`

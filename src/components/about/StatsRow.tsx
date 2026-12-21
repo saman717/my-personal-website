@@ -7,9 +7,10 @@ interface StatItem {
 
 interface StatsRowProps {
   locale: string;
+  projectsCount: number;
 }
 
-export default async function StatsRow({ locale }: StatsRowProps) {
+export default async function StatsRow({ locale, projectsCount }: StatsRowProps) {
   // ۱. دریافت فایل دیکشنری مستقیم در لایه سرور
   const dict = await getDictionary(locale as "fa" | "en");
 
@@ -18,8 +19,16 @@ export default async function StatsRow({ locale }: StatsRowProps) {
     return key.split(".").reduce((obj: any, k: string) => obj?.[k], dict);
   };
 
-  // ۳. دریافت آرایه استاتیک؛ اگر به هر دلیلی فایل ناقص بود، یک آرایه خالی پاس داده می‌شود
-  const stats = (t("AboutPage.StatsRow.items") as StatItem[]) || [];
+  // ۳. دریافت آرایه استاتیک؛ آیتم اول (تعداد پروژه‌ها) به صورت داینامیک از دیتابیس جایگزین می‌شود
+  const rawStats = (t("AboutPage.StatsRow.items") as StatItem[]) || [];
+  const formattedProjectsCount =
+    locale === "fa"
+      ? projectsCount.toLocaleString("fa-IR")
+      : String(projectsCount);
+
+  const stats = rawStats.map((item, idx) =>
+    idx === 0 ? { ...item, num: formattedProjectsCount } : item
+  );
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

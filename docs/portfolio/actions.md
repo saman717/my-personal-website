@@ -1,6 +1,11 @@
 # Portfolio — Admin Actions
 
-**File:** `src/actions/admin-portfolio.ts` (14,088 bytes)
+**File:** `src/actions/admin-portfolio.ts`
+
+## Cache Invalidation
+All project, image, and technology mutations call the internal `invalidatePortfolioCache(slug?)` helper, which runs:
+- `revalidateTag('portfolio-projects', 'max')` (and `portfolio-project-${slug}` when `slug` is provided)
+- `revalidatePath` for `/[locale]`, `/[locale]/about`, `/[locale]/portfolio`, and `/[locale]/admin/portfolio`
 
 ## Project CRUD
 

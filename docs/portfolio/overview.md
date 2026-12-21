@@ -16,7 +16,7 @@ Multi-table portfolio system with i18n translations, HTML content, images, techn
 | File | Type |
 |------|------|
 | `src/actions/admin-portfolio.ts` | Admin CRUD actions |
-| `src/lib/queries/projects.ts` | Public read queries (`getPublishedProjects`, `getProjectBySlug`) |
+| `src/lib/queries/projects.ts` | Cached public read queries (`getPublishedProjectsCount`, `getPublishedProjects`, `getProjectBySlug`) |
 | `src/components/projects/ProjectDetail.tsx` | Detail page UI (async Server Component) |
 | `src/components/projects/ProjectCard.tsx` | Card component with real image support |
 | `src/components/projects/ProjectsSection.tsx` | Home page grid (3 cards) |

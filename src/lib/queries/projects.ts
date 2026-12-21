@@ -12,6 +12,9 @@ import {
 } from '@/db/schema';
 import { count, eq, and, asc, desc, inArray } from 'drizzle-orm';
 
+export const PORTFOLIO_CACHE_TAG = 'portfolio-projects';
+export const getProjectCacheTag = (slug: string) => `portfolio-project-${slug}`;
+
 export const getPublishedProjectsCount = unstable_cache(
   async (): Promise<number> => {
     return dbRetry(async () => {
@@ -23,7 +26,7 @@ export const getPublishedProjectsCount = unstable_cache(
     });
   },
   ['portfolio-projects-count'],
-  { tags: ['portfolio-projects'], revalidate: 3600 },
+  { tags: [PORTFOLIO_CACHE_TAG], revalidate: 3600 },
 );
 
 export type ProjectItem = {
@@ -37,11 +40,9 @@ export type ProjectItem = {
   techs: { name: string; icon: string | null; slug: string; website: string | null }[];
 };
 
-export async function getPublishedProjects(
-  locale: string,
-  limit?: number,
-): Promise<ProjectItem[]> {
-  return dbRetry(async () => {
+export const getPublishedProjects = unstable_cache(
+  async (locale: string, limit?: number): Promise<ProjectItem[]> => {
+    return dbRetry(async () => {
     const baseQuery = db
       .select({ id: portfolioProjects.id, slug: portfolioProjects.slug, sortOrder: portfolioProjects.sortOrder })
       .from(portfolioProjects)
@@ -112,8 +113,11 @@ export async function getPublishedProjects(
         };
       })
       .filter((item): item is ProjectItem => item !== null);
-  });
-}
+    });
+  },
+  ['portfolio-projects-list'],
+  { tags: [PORTFOLIO_CACHE_TAG], revalidate: 3600 },
+);
 
 // ─── Detail page query ────────────────────────────────────────────────────────
 
@@ -127,11 +131,12 @@ export type ProjectDetail = {
   links: (typeof portfolioProjectLinks.$inferSelect)[];
 };
 
-// cache() deduplicates within a single request: generateMetadata + page both call
-// this, but the DB is hit only ONCE per request.
+// cache() deduplicates within a single request (generateMetadata + page),
+// while unstable_cache persists the result across requests with tag-based invalidation.
 export const getProjectBySlug = cache(
   async (slug: string, locale: string): Promise<ProjectDetail | null> => {
-    return dbRetry(async () => {
+    const fetchProject = unstable_cache(
+      async () => dbRetry(async () => {
       const [project] = await db
         .select()
         .from(portfolioProjects)
@@ -196,6 +201,11 @@ export const getProjectBySlug = cache(
       const galleryImages = images.filter((img) => img.isPrimary !== 1);
 
       return { project, translation, content, primaryImage, galleryImages, techs: techRows, links };
-    });
+      }),
+      ['portfolio-project-detail', slug, locale],
+      { tags: [PORTFOLIO_CACHE_TAG, getProjectCacheTag(slug)], revalidate: 3600 },
+    );
+
+    return fetchProject();
   },
 );

@@ -6,6 +6,7 @@ import SkillsDeep from '@/components/about/SkillsDeep';
 import ValuesSection from '@/components/about/ValuesSection';
 import ExperienceTimeline from '@/components/about/ExperienceTimeline';
 import AboutCTA from '@/components/about/AboutCTA';
+import { getPublishedProjectsCount } from '@/lib/queries/projects';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://samankhoshnoud.ir';
 
@@ -77,6 +78,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AboutPage({ params }: Props) {
   const { locale } = await params;
   const isRTL = locale === 'fa';
+  const projectsCount = await getPublishedProjectsCount();
 
   return (
     <div
@@ -94,7 +96,7 @@ export default async function AboutPage({ params }: Props) {
         <AboutHero locale={locale} />
         <div className="h-px bg-linear-to-r from-transparent via-white/10 to-transparent my-10"></div>
 
-        <StatsRow locale={locale} />
+        <StatsRow locale={locale} projectsCount={projectsCount} />
         <div className="h-px bg-linear-to-r from-transparent via-white/10 to-transparent my-10"></div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
