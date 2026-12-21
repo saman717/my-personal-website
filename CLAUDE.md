@@ -95,6 +95,11 @@ src/app/[locale]/
 | JSON-LD, sitemap, robots, metadata | `docs/seo/overview.md` |
 | i18n setup, locale routing, messages | `docs/i18n/overview.md` |
 
+### Maintenance & Tech Debt
+| Need | Read |
+|------|------|
+| Known bugs, performance warnings, planned migrations | `docs/bugs.md` |
+
 ## Development Rules
 1. **Read before writing.** Always read the relevant doc first.
 2. **Server Actions only.** No API routes for data mutations (except auth).
